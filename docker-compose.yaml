@@ -1,0 +1,30 @@
+
+version: "3.8"
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: bhanu1234
+      MYSQL_DATABASE: demo_db
+    container_name: mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  spring-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docker-demo
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql-db:
+        condition: service_healthy
